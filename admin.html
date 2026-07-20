@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+    <meta charset="UTF-8">
+    <title>OBS Live Control Panel - Toggle & Hide Features</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { background: #0f172a; color: #fff; padding: 25px; }
+        .container { max-width: 900px; margin: 0 auto; background: #1e293b; padding: 25px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        h2 { text-align: center; color: #38bdf8; margin-bottom: 20px; border-bottom: 2px solid #334155; padding-bottom: 10px; }
+        
+        .section { background: #0f172a; padding: 18px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #334155; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .section-title { font-size: 18px; font-weight: bold; color: #fbbf24; }
+        
+        /* Toggle Switch Style */
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #475569; transition: .3s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: #22c55e; }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        label { display: block; margin-bottom: 5px; color: #94a3b8; font-size: 14px; }
+        input[type="text"], input[type="number"] { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 15px; }
+        
+        .score-control { display: flex; gap: 8px; align-items: center; }
+        .btn-score { padding: 8px 14px; border: none; border-radius: 6px; font-size: 18px; font-weight: bold; cursor: pointer; color: white; }
+        .btn-plus { background: #16a34a; }
+        .btn-minus { background: #dc2626; }
+        
+        /* Penalty Selector */
+        .penalty-container { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+        .penalty-row { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 5px; }
+        .p-btn { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #64748b; background: #334155; color: white; cursor: pointer; font-weight: bold; font-size: 12px; }
+        .p-btn.goal { background: #22c55e; border-color: #16a34a; }
+        .p-btn.miss { background: #ef4444; border-color: #dc2626; }
+
+        .btn-update { width: 100%; padding: 14px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-update:hover { background: #1d4ed8; }
+        .status { text-align: center; color: #4ade80; margin-top: 10px; font-weight: bold; min-height: 24px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>OBS Live Stream Control Panel</h2>
+
+    <!-- Match Score Section -->
+    <div class="section">
+        <div class="section-header">
+            <span class="section-title">1. ਟੂਰਨਾਮੈਂਟ / ਸਕੋਰਬੋਰਡ (Scoreboard)</span>
+            <label class="switch">
+                <input type="checkbox" id="showScorebar" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div style="margin-bottom: 12px;">
+            <label>ਟੂਰਨਾਮੈਂਟ / ਮੈਚ ਦਾ ਨਾਮ (Title):</label>
+            <input type="text" id="title" value="ਸਲਾਨਾਂ ਫੁੱਟਬਾਲ ਟੂਰਨਾਮੈਂਟ 2026">
+        </div>
+        <div class="grid">
+            <div>
+                <label>ਟੀਮ 1 (Team 1 Name):</label>
+                <input type="text" id="team1" value="ਖਲਚੀਆਂ">
+                <label style="margin-top:8px;">ਸਕੋਰ (Score):</label>
+                <div class="score-control">
+                    <button class="btn-score btn-minus" onclick="adjScore('score1', -1)">-</button>
+                    <input type="number" id="score1" value="0" style="text-align:center;">
+                    <button class="btn-score btn-plus" onclick="adjScore('score1', 1)">+</button>
+                </div>
+            </div>
+            <div>
+                <label>ਟੀਮ 2 (Team 2 Name):</label>
+                <input type="text" id="team2" value="ਬਾਠ">
+                <label style="margin-top:8px;">ਸਕੋਰ (Score):</label>
+                <div class="score-control">
+                    <button class="btn-score btn-minus" onclick="adjScore('score2', -1)">-</button>
+                    <input type="number" id="score2" value="0" style="text-align:center;">
+                    <button class="btn-score btn-plus" onclick="adjScore('score2', 1)">+</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Penalties Section -->
+    <div class="section">
+        <div class="section-header">
+            <span class="section-title">2. ਪੇਨਾਲਟੀ ਸ਼ੂਟਆਊਟ (11 Kicks Toggle)</span>
+            <label class="switch">
+                <input type="checkbox" id="showPenalties" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="penalty-container">
+            <div>
+                <span style="color:#60a5fa; font-weight:bold; font-size:14px;">ਟੀਮ 1 ਪੇਨਾਲਟੀਆਂ:</span>
+                <div class="penalty-row" id="p-row-team1"></div>
+            </div>
+            <div style="margin-top:5px;">
+                <span style="color:#f87171; font-weight:bold; font-size:14px;">ਟੀਮ 2 ਪੇਨਾਲਟੀਆਂ:</span>
+                <div class="penalty-row" id="p-row-team2"></div>
+            </div>
+            <p style="font-size:12px; color:#94a3b8;">* ਕਲਿੱਕ ਕਰੋ: ਗ੍ਰੀਨ = GOAL | ਰੈੱਡ = MISS | ਗ੍ਰੇ = PENDING</p>
+        </div>
+    </div>
+
+    <!-- Scroll Lines Section with Individual Toggles -->
+    <div class="section">
+        <span class="section-title" style="display:block; margin-bottom:12px;">3. ਹੇਠਲੀਆਂ ਸਕ੍ਰੋਲ ਲਾਈਨਾਂ (Scroll Tickers)</span>
+        
+        <!-- Line 1 -->
+        <div style="margin-bottom: 12px; background:#1e293b; padding:10px; border-radius:6px;">
+            <div class="section-header">
+                <label style="color:#38bdf8; font-weight:bold;">ਸਕ੍ਰੋਲ ਲਾਈਨ 1 (Line 1):</label>
+                <label class="switch">
+                    <input type="checkbox" id="showScroll1" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <input type="text" id="scroll1" value="ਜੀ ਆਇਆਂ ਨੂੰ... ਸਲਾਨਾਂ ਫੁੱਟਬਾਲ ਟੂਰਨਾਮੈਂਟ ਲਾਈਵ ਦੇਖੋ!">
+        </div>
+
+        <!-- Line 2 -->
+        <div style="margin-bottom: 12px; background:#1e293b; padding:10px; border-radius:6px;">
+            <div class="section-header">
+                <label style="color:#fbbf24; font-weight:bold;">ਸਕ੍ਰੋਲ ਲਾਈਨ 2 (Line 2):</label>
+                <label class="switch">
+                    <input type="checkbox" id="showScroll2" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <input type="text" id="scroll2" value="ਲਾਈਵ ਟੈਲੀਕਾਸਟ: ALLOWAL TV / Star Punjab Live">
+        </div>
+
+        <!-- Line 3 -->
+        <div style="margin-bottom: 8px; background:#1e293b; padding:10px; border-radius:6px;">
+            <div class="section-header">
+                <label style="color:#cbd5e1; font-weight:bold;">ਸਕ੍ਰੋਲ ਲਾਈਨ 3 (Line 3):</label>
+                <label class="switch">
+                    <input type="checkbox" id="showScroll3" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <input type="text" id="scroll3" value="ਸੰਪਰਕ ਕਰੋ: 8360965176 | ਮਹਿਲ ਸਿੰਘ ਅੱਲੋਵਾਲ">
+        </div>
+    </div>
+
+    <!-- UPI Box Section -->
+    <div class="section">
+        <div class="section-header">
+            <span class="section-title">4. UPI / QR ਸਪਾਂਸਰ ਕਾਰਡ</span>
+            <label class="switch">
+                <input type="checkbox" id="showUpi" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="grid">
+            <div>
+                <label>ਮੋਬਾਈਲ/UPI ਨੰਬਰ:</label>
+                <input type="text" id="upiNum" value="8360965176">
+            </div>
+            <div>
+                <label>UPI ID (ਹੈਂਡਲ):</label>
+                <input type="text" id="upiHandle" value="8360965176@ptsbi">
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-update" onclick="sendUpdate()">ਅੱਪਡੇਟ ਕਰੋ (Update Overlay Live)</button>
+    <div class="status" id="statusMsg"></div>
+</div>
+
+<script>
+    const channel = new BroadcastChannel('scoreboard_channel');
+    let penalties = {
+        team1: Array(11).fill('none'),
+        team2: Array(11).fill('none')
+    };
+
+    function initPenaltiesUI() {
+        ['team1', 'team2'].forEach(team => {
+            const row = document.getElementById(`p-row-${team}`);
+            row.innerHTML = '';
+            for(let i=0; i<11; i++) {
+                const btn = document.createElement('button');
+                btn.className = `p-btn ${penalties[team][i]}`;
+                btn.innerText = i + 1;
+                btn.onclick = () => togglePenaltyState(team, i);
+                row.appendChild(btn);
+            }
+        });
+    }
+
+    function togglePenaltyState(team, idx) {
+        const current = penalties[team][idx];
+        if(current === 'none') penalties[team][idx] = 'goal';
+        else if(current === 'goal') penalties[team][idx] = 'miss';
+        else penalties[team][idx] = 'none';
+        initPenaltiesUI();
+    }
+
+    function adjScore(field, val) {
+        const input = document.getElementById(field);
+        let curr = parseInt(input.value) || 0;
+        curr = Math.max(0, curr + val);
+        input.value = curr;
+    }
+
+    function sendUpdate() {
+        const data = {
+            showScorebar: document.getElementById('showScorebar').checked,
+            showPenalties: document.getElementById('showPenalties').checked,
+            showScroll1: document.getElementById('showScroll1').checked,
+            showScroll2: document.getElementById('showScroll2').checked,
+            showScroll3: document.getElementById('showScroll3').checked,
+            showUpi: document.getElementById('showUpi').checked,
+
+            title: document.getElementById('title').value,
+            team1: document.getElementById('team1').value,
+            score1: document.getElementById('score1').value,
+            team2: document.getElementById('team2').value,
+            score2: document.getElementById('score2').value,
+            penalties: penalties,
+
+            scroll1: document.getElementById('scroll1').value,
+            scroll2: document.getElementById('scroll2').value,
+            scroll3: document.getElementById('scroll3').value,
+
+            upiNum: document.getElementById('upiNum').value,
+            upiHandle: document.getElementById('upiHandle').value
+        };
+
+        channel.postMessage(data);
+        localStorage.setItem('scoreboard_data_v3', JSON.stringify(data));
+
+        const msg = document.getElementById('statusMsg');
+        msg.innerText = "✓ ਲਾਈਵ ਸਕ੍ਰੀਨ ਉੱਤੇ ਸਫਲਤਾਪੂਰਵਕ ਅੱਪਡੇਟ ਹੋ ਗਿਆ!";
+        setTimeout(() => msg.innerText = "", 2500);
+    }
+
+    window.onload = function() {
+        const saved = localStorage.getItem('scoreboard_data_v3');
+        if(saved) {
+            const data = JSON.parse(saved);
+            if(data.showScorebar !== undefined) document.getElementById('showScorebar').checked = data.showScorebar;
+            if(data.showPenalties !== undefined) document.getElementById('showPenalties').checked = data.showPenalties;
+            if(data.showScroll1 !== undefined) document.getElementById('showScroll1').checked = data.showScroll1;
+            if(data.showScroll2 !== undefined) document.getElementById('showScroll2').checked = data.showScroll2;
+            if(data.showScroll3 !== undefined) document.getElementById('showScroll3').checked = data.showScroll3;
+            if(data.showUpi !== undefined) document.getElementById('showUpi').checked = data.showUpi;
+
+            if(data.title) document.getElementById('title').value = data.title;
+            if(data.team1) document.getElementById('team1').value = data.team1;
+            if(data.score1) document.getElementById('score1').value = data.score1;
+            if(data.team2) document.getElementById('team2').value = data.team2;
+            if(data.score2) document.getElementById('score2').value = data.score2;
+            if(data.penalties) penalties = data.penalties;
+
+            if(data.scroll1) document.getElementById('scroll1').value = data.scroll1;
+            if(data.scroll2) document.getElementById('scroll2').value = data.scroll2;
+            if(data.scroll3) document.getElementById('scroll3').value = data.scroll3;
+
+            if(data.upiNum) document.getElementById('upiNum').value = data.upiNum;
+            if(data.upiHandle) document.getElementById('upiHandle').value = data.upiHandle;
+        }
+        initPenaltiesUI();
+    };
+</script>
+</body>
+</html>
