@@ -2,330 +2,253 @@
 <!DOCTYPE html>
 <html lang="pa">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Star Punjab Live - Football Scoreboard</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      width: 1920px;
-      height: 1080px;
-      overflow: hidden;
-      background: #0000ff;
-      font-family: "Noto Sans Gurmukhi", "Arial Black", sans-serif;
-      color: #ffffff;
-    }
-
-    .top-bar {
-      position: absolute;
-      top: 24px;
-      right: 36px;
-      display: flex;
-      align-items: flex-start;
-      gap: 18px;
-    }
-
-    .penalty-box {
-      width: 390px;
-      background: linear-gradient(180deg, #0b5ed7 0%, #06398a 100%);
-      border: 2px solid #2b82ff;
-      border-radius: 10px;
-      padding: 10px 16px 12px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-    }
-    .penalty-title {
-      text-align: center;
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      margin-bottom: 8px;
-      text-transform: uppercase;
-    }
-    .penalty-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 6px 0;
-      gap: 10px;
-    }
-    .penalty-team {
-      width: 155px;
-      font-size: 20px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .penalty-dots {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .dot {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 2px solid #d9e8ff;
-      background: #b8c4d4;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 900;
-      color: #ffffff;
-    }
-    .dot.goal {
-      background: #1ea848;
-      border-color: #9ef5b8;
-    }
-    .dot.miss {
-      background: #d92626;
-      border-color: #ffb3b3;
-    }
-
-    .score-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-    }
-    .scoreboard {
-      display: flex;
-      align-items: stretch;
-      height: 82px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 2px solid #358aff;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-    }
-    .score-num {
-      width: 96px;
-      background: linear-gradient(180deg, #0a63d8 0%, #04367d 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 46px;
-      font-weight: 900;
-    }
-    .teams-panel {
-      width: 390px;
-      background: linear-gradient(90deg, #04132e 0%, #071e47 50%, #04132e 100%);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 6px 14px;
-      gap: 4px;
-    }
-    .team-line {
-      display: flex;
-      align-items: center;
-      font-size: 22px;
-      font-weight: 700;
-      line-height: 1.15;
-    }
-    .team-line.team-a {
-      justify-content: flex-start;
-      gap: 8px;
-    }
-    .team-line.team-b {
-      justify-content: flex-end;
-      gap: 8px;
-    }
-    .arrow-a, .arrow-b { color: #ffffff; font-size: 16px; }
-
-    .stage-badge {
-      margin-top: 4px;
-      background: #031129;
-      color: #ffd400;
-      font-size: 20px;
-      font-weight: 800;
-      padding: 3px 16px;
-      border-radius: 0 0 8px 8px;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-    }
-
-    .bottom-bar {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 112px;
-      display: flex;
-      align-items: stretch;
-      background: #041026;
-      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.5);
-    }
-    .live-box {
-      width: 245px;
-      background: linear-gradient(135deg, #1690e6 0%, #064c9e 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 44px;
-      font-weight: 900;
-      font-style: italic;
-      letter-spacing: 1px;
-      clip-path: polygon(0 0, 86% 0, 100% 100%, 0% 100%);
-      z-index: 2;
-    }
-    .ticker-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      margin-left: -24px;
-      padding-left: 24px;
-    }
-    .ticker-top {
-      height: 54px;
-      display: flex;
-      align-items: center;
-      padding: 0 28px;
-      font-size: 28px;
-      font-weight: 700;
-      gap: 44px;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-    .ticker-mid-strip {
-      height: 18px;
-      background: #e9eef7;
-    }
-    .ticker-bottom {
-      height: 40px;
-      background: #020917;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 36px;
-      font-size: 22px;
-      font-weight: 700;
-      color: #f3f7ff;
-    }
-    .right-cap {
-      width: 210px;
-      background: linear-gradient(135deg, #074b9c 0%, #03224d 100%);
-      clip-path: polygon(16% 0, 100% 0, 100% 100%, 0% 100%);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STAR PUNJAB LIVE Scoreboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
+button,input{font:inherit}
+button{border:0;border-radius:8px;padding:11px 15px;font-weight:bold;cursor:pointer}
+.panel{max-width:650px;margin:20px auto;padding:16px}
+h1{text-align:center;color:#ffd400}
+h2{color:#ffd400}
+.card{background:#122640;padding:15px;border-radius:12px;margin:12px 0}
+input{width:100%;padding:12px;border-radius:7px;border:1px solid #567;background:#fff;color:#111;margin:5px 0 12px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.green{background:#13a65a;color:white}
+.red{background:#c83232;color:white}
+.blue{background:#1769c2;color:white}
+.gold{background:#e5b800;color:#111}
+.gray{background:#536477;color:white}
+.small{font-size:13px;color:#cbd7e6}
+#board{width:100%;max-width:1100px;margin:30px auto;background:#06162c;border:3px solid #278bff;border-radius:16px;overflow:hidden;box-shadow:0 8px 30px #0008}
+#board.hidden{display:none}
+.scoreline{display:flex;align-items:stretch;justify-content:center;min-height:115px}
+.team{flex:1;background:linear-gradient(120deg,#124d85,#071d3b);display:flex;align-items:center;justify-content:center;text-align:center;padding:15px;font-size:clamp(18px,3vw,34px);font-weight:900}
+.score{width:100px;display:flex;align-items:center;justify-content:center;background:#020b18;font-size:clamp(38px,6vw,64px);font-weight:900}
+#stage{background:#ffd400;color:#111;text-align:center;padding:8px;font-size:20px;font-weight:900}
+.brand{text-align:center;background:#d71920;padding:8px;font-weight:900;letter-spacing:2px}
+.timer{text-align:center;font-size:32px;font-weight:900;padding:8px;color:#ffd400}
+.ticker{background:#06101e;padding:10px 15px;border-top:1px solid #29415c}
+.ticker div{padding:4px;font-size:clamp(13px,2vw,20px);font-weight:bold}
+#status{text-align:center;color:#9ee7b0;padding:8px}
+</style>
 </head>
 <body>
-  <div class="top-bar">
-    <div class="penalty-box" id="penaltyBox">
-      <div class="penalty-title">PENALTY SHOOT OUT</div>
-      <div class="penalty-row">
-        <div class="penalty-team" id="penTeamAName">ਟਾਂਗਰਾ</div>
-        <div class="penalty-dots" id="penDotsA"></div>
-      </div>
-      <div class="penalty-row">
-        <div class="penalty-team" id="penTeamBName">ਭੋਰਛੀ ਰਾਜਪੂਤਾਂ</div>
-        <div class="penalty-dots" id="penDotsB"></div>
-      </div>
-    </div>
 
-    <div class="score-wrapper">
-      <div class="scoreboard">
-        <div class="score-num" id="scoreA">0</div>
-        <div class="teams-panel">
-          <div class="team-line team-a">
-            <span class="arrow-a">◀</span>
-            <span id="teamAName">ਟਾਂਗਰਾ</span>
-          </div>
-          <div class="team-line team-b">
-            <span id="teamBName">ਭੋਰਛੀ ਰਾਜਪੂਤਾਂ</span>
-            <span class="arrow-b">▶</span>
-          </div>
-        </div>
-        <div class="score-num" id="scoreB">1</div>
-      </div>
-      <div class="stage-badge" id="stageText">SUPPER FINAL</div>
-    </div>
-  </div>
+<div id="control" class="panel">
+<h1>STAR PUNJAB LIVE</h1>
+<h2>FOOTBALL CONTROL PANEL</h2>
+<div id="status">Connecting to Firebase...</div>
 
-  <div class="bottom-bar">
-    <div class="live-box">LIVE</div>
-    <div class="ticker-content">
-      <div class="ticker-top">
-        <span id="tickerTopLeft">ਤੁਸੀਂ ਦੇਖ ਰਹੇ ਹੋ</span>
-        <span id="tickerTopRight">ਮੈਚ: ਅੱਲੋਵਾਲ ਬਨਾਮ ਝਬਾਲ</span>
-      </div>
-      <div class="ticker-mid-strip"></div>
-      <div class="ticker-bottom">
-        <span id="tickerBottomLeft">ਧਾਰਮਿਕ ਪ੍ਰੋਗਰਾਮ</span>
-        <span id="tickerBottomRight">ਸਾਲਾਨਾ ਫੁੱਟਬਾਲ ਟੂਰਨਾਮੈਂਟ</span>
-      </div>
-    </div>
-    <div class="right-cap"></div>
-  </div>
+<div class="card">
+<h2>Team Names</h2>
+<label>Team A</label>
+<input id="teamAInput" placeholder="Team A name">
+<label>Team B</label>
+<input id="teamBInput" placeholder="Team B name">
+<button class="gold" onclick="saveNames()">SAVE TEAM NAMES</button>
+</div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+<div class="card">
+<h2>Score Control</h2>
+<div class="row">
+<div>
+<b id="nameA">TEAM A</b>
+<h1 id="scoreAControl">0</h1>
+<button class="green" onclick="changeScore('A',1)">+ GOAL</button>
+<button class="red" onclick="changeScore('A',-1)">−</button>
+</div>
+<div>
+<b id="nameB">TEAM B</b>
+<h1 id="scoreBControl">0</h1>
+<button class="green" onclick="changeScore('B',1)">+ GOAL</button>
+<button class="red" onclick="changeScore('B',-1)">−</button>
+</div>
+</div>
+</div>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBsTbFOlYL348ocUD-5dVwFBzyS595fssw",
-      authDomain: "star-punjab-live.firebaseapp.com",
-      databaseURL: "https://star-punjab-live-default-rtdb.firebaseio.com",
-      projectId: "star-punjab-live",
-      storageBucket: "star-punjab-live.firebasestorage.app",
-      messagingSenderId: "901957914756",
-      appId: "1:901957914756:web:fa69ec43f51bfc84a3b2d1",
-      measurementId: "G-46P55V2XPC"
-    };
+<div class="card">
+<h2>Match Stage</h2>
+<input id="stageInput" placeholder="e.g. FIRST HALF / FINAL">
+<button class="gold" onclick="saveStage()">SAVE STAGE</button>
+</div>
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+<div class="card">
+<h2>Match Timer</h2>
+<h1 id="timerControl">00:00</h1>
+<div class="row">
+<button class="green" onclick="timerAction('start')">START</button>
+<button class="gold" onclick="timerAction('pause')">PAUSE</button>
+<button class="red" onclick="timerAction('reset')">RESET</button>
+</div>
+</div>
 
-    const defaultState = {
-      teamA: "ਟਾਂਗਰਾ",
-      teamB: "ਭੋਰਛੀ ਰਾਜਪੂਤਾਂ",
-      scoreA: 0,
-      scoreB: 1,
-      stage: "SUPPER FINAL",
-      showPenalty: true,
-      penA: ["goal", "goal", "goal", "goal", "goal"],
-      penB: ["goal", "goal", "goal", "goal", "none"],
-      tickerTopLeft: "ਤੁਸੀਂ ਦੇਖ ਰਹੇ ਹੋ",
-      tickerTopRight: "ਮੈਚ: ਅੱਲੋਵਾਲ ਬਨਾਮ ਝਬਾਲ",
-      tickerBottomLeft: "ਧਾਰਮਿਕ ਪ੍ਰੋਗਰਾਮ",
-      tickerBottomRight: "ਸਾਲਾਨਾ ਫੁੱਟਬਾਲ ਟੂਰਨਾਮੈਂਟ"
-    };
+<div class="card">
+<h2>Scoreboard Display</h2>
+<div class="row">
+<button class="green" onclick="setVisible(true)">SHOW</button>
+<button class="red" onclick="setVisible(false)">HIDE</button>
+</div>
+</div>
 
-    function renderDots(containerId, kicks) {
-      const el = document.getElementById(containerId);
-      el.innerHTML = "";
-      for (let i = 0; i < 5; i++) {
-        const status = (kicks && kicks[i]) || "none";
-        const span = document.createElement("span");
-        span.className = "dot" + (status === "goal" ? " goal" : status === "miss" ? " miss" : "");
-        if (status === "goal") span.textContent = "✓";
-        else if (status === "miss") span.textContent = "✕";
-        el.appendChild(span);
-      }
-    }
+<div class="card">
+<h2>Bottom Information Lines</h2>
+<input id="line1" placeholder="Information line 1">
+<input id="line2" placeholder="Information line 2">
+<input id="line3" placeholder="Information line 3">
+<input id="line4" placeholder="Information line 4">
+<button class="gold" onclick="saveLines()">SAVE INFORMATION</button>
+</div>
 
-    function render(data) {
-      const s = { ...defaultState, ...(data || {}) };
-      document.getElementById("teamAName").textContent = s.teamA;
-      document.getElementById("teamBName").textContent = s.teamB;
-      document.getElementById("penTeamAName").textContent = s.teamA;
-      document.getElementById("penTeamBName").textContent = s.teamB;
-      document.getElementById("scoreA").textContent = s.scoreA;
-      document.getElementById("scoreB").textContent = s.scoreB;
-      document.getElementById("stageText").textContent = s.stage;
-      document.getElementById("penaltyBox").style.display = s.showPenalty === false ? "none" : "block";
+<div class="card">
+<h2>OBS Scoreboard Link</h2>
+<input id="obsLink" readonly>
+<button class="blue" onclick="copyObs()">COPY OBS LINK</button>
+<p class="small">ਇਹ ਲਿੰਕ OBS Studio ਦੇ Browser Source ਵਿੱਚ ਲਗਾਉਣਾ ਹੈ।</p>
+</div>
+</div>
 
-      renderDots("penDotsA", s.penA);
-      renderDots("penDotsB", s.penB);
+<div id="board">
+<div class="brand">STAR PUNJAB LIVE</div>
+<div class="scoreline">
+<div class="team" id="boardTeamA">TEAM A</div>
+<div class="score" id="boardScoreA">0</div>
+<div class="score" id="boardScoreB">0</div>
+<div class="team" id="boardTeamB">TEAM B</div>
+</div>
+<div id="stage">MATCH</div>
+<div class="timer" id="boardTimer">00:00</div>
+<div class="ticker">
+<div id="line1Board">STAR PUNJAB LIVE</div>
+<div id="line2Board"></div>
+<div id="line3Board"></div>
+<div id="line4Board"></div>
+</div>
+</div>
 
-      document.getElementById("tickerTopLeft").textContent = s.tickerTopLeft;
-      document.getElementById("tickerTopRight").textContent = s.tickerTopRight;
-      document.getElementById("tickerBottomLeft").textContent = s.tickerBottomLeft;
-      document.getElementById("tickerBottomRight").textContent = s.tickerBottomRight;
-    }
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+ getDatabase, ref, onValue, set, update
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    render(defaultState);
+/* ਆਪਣੀ Firebase Console ਵਾਲੀ ਅਸਲੀ Web App Config ਇੱਥੇ ਪਾਓ */
+const firebaseConfig = {
+  apiKey: "AIzaSyBsTbFOlYL348ocUD-5dVwFBzyS595fssw",
+  authDomain: "star-punjab-live.firebaseapp.com",
+  databaseURL: "https://star-punjab-live-default-rtdb.firebaseio.com",
+  projectId: "star-punjab-live",
+  storageBucket: "star-punjab-live.firebasestorage.app",
+  messagingSenderId: "901957914756",
+  appId: "1:901957914756:web:0215368776eb5988a3b2d1"
+};
 
-    onValue(ref(db, "scoreboard"), (snap) => {
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const gameRef = ref(db,"scoreboard");
 
-    
+const defaults = {
+ teamA:"TEAM A",teamB:"TEAM B",
+ scoreA:0,scoreB:0,stage:"MATCH",
+ visible:true,seconds:0,running:false,
+ startedAt:0,line1:"STAR PUNJAB LIVE",
+ line2:"",line3:"",line4:""
+};
+
+let current = {...defaults};
+let connected = false;
+
+const $ = id => document.getElementById(id);
+const isBoard = new URLSearchParams(location.search).get("view")==="scoreboard";
+if(isBoard) $("control").style.display="none";
+else $("board").style.display="none";
+
+function formatTime(n){
+ n=Math.max(0,Math.floor(n||0));
+ return String(Math.floor(n/60)).padStart(2,"0")+":"+
+ String(n%60).padStart(2,"0");
+}
+function elapsed(s){
+ return (s.seconds||0)+(s.running&&s.startedAt?
+ Math.max(0,Math.floor((Date.now()-s.startedAt)/1000)):0);
+}
+function draw(s){
+ current={...defaults,...s};
+ $("boardTeamA").textContent=current.teamA;
+ $("boardTeamB").textContent=current.teamB;
+ $("boardScoreA").textContent=current.scoreA;
+ $("boardScoreB").textContent=current.scoreB;
+ $("stage").textContent=current.stage;
+ $("board").classList.toggle("hidden",current.visible===false);
+ $("boardTimer").textContent=formatTime(elapsed(current));
+ $("nameA").textContent=current.teamA;
+ $("nameB").textContent=current.teamB;
+ $("scoreAControl").textContent=current.scoreA;
+ $("scoreBControl").textContent=current.scoreB;
+ $("timerControl").textContent=formatTime(elapsed(current));
+ $("line1Board").textContent=current.line1||"";
+ $("line2Board").textContent=current.line2||"";
+ $("line3Board").textContent=current.line3||"";
+ $("line4Board").textContent=current.line4||"";
+ $("status").textContent=connected?"Firebase Connected":"Connecting...";
+ if(document.activeElement!==$("teamAInput")) $("teamAInput").value=current.teamA;
+ if(document.activeElement!==$("teamBInput")) $("teamBInput").value=current.teamB;
+ if(document.activeElement!==$("stageInput")) $("stageInput").value=current.stage;
+ ["line1","line2","line3","line4"].forEach(k=>{
+  if(document.activeElement!==$(k)) $(k).value=current[k]||"";
+ });
+}
+async function patch(data){
+ await update(gameRef,data);
+}
+window.saveNames=()=>patch({
+ teamA:$("teamAInput").value.trim()||"TEAM A",
+ teamB:$("teamBInput").value.trim()||"TEAM B"
+});
+window.changeScore=(team,amount)=>{
+ const key=team==="A"?"scoreA":"scoreB";
+ patch({[key]:Math.max(0,(Number(current[key])||0)+amount)});
+};
+window.saveStage=()=>patch({stage:$("stageInput").value.trim()||"MATCH"});
+window.setVisible=v=>patch({visible:v});
+window.saveLines=()=>patch({
+ line1:$("line1").value,line2:$("line2").value,
+ line3:$("line3").value,line4:$("line4").value
+});
+window.timerAction=async action=>{
+ if(action==="start"&&!current.running){
+  await patch({running:true,startedAt:Date.now()});
+ }else if(action==="pause"&&current.running){
+  await patch({seconds:elapsed(current),running:false,startedAt:0});
+ }else if(action==="reset"){
+  await patch({seconds:0,running:false,startedAt:0});
+ }
+};
+window.copyObs=async()=>{
+ try{
+  await navigator.clipboard.writeText($("obsLink").value);
+  alert("OBS link copied");
+ }catch(e){alert("ਲਿੰਕ ਨੂੰ ਹੱਥ ਨਾਲ Copy ਕਰੋ");}
+};
+
+const obsUrl=location.origin+location.pathname+"?view=scoreboard";
+$("obsLink").value=obsUrl;
+
+onValue(gameRef,snap=>{
+ connected=true;
+ if(!snap.exists()){
+  set(gameRef,defaults).catch(err=>{
+   $("status").textContent="Database permission error: "+err.message;
+  });
+ }else draw(snap.val());
+},err=>{
+ $("status").textContent="Firebase Error: "+err.message;
+});
+
+setInterval(()=>draw(current),500);
+</script>
+</body>
+</html>
