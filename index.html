@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="pa">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +9,8 @@
 *{box-sizing:border-box}
 body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
 button,input{font:inherit}
-button{border:0;border-radius:8px;padding:11px 15px;font-weight:bold;cursor:pointer}
+button{border:0;border-radius:8px;padding:12px 15px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
 .panel{max-width:650px;margin:20px auto;padding:16px}
 h1{text-align:center;color:#ffd400}
 h2{color:#ffd400}
@@ -23,17 +24,17 @@ input{width:100%;padding:12px;border-radius:7px;border:1px solid #567;background
 .gold{background:#e5b800;color:#111}
 .gray{background:#536477;color:white}
 .small{font-size:13px;color:#cbd7e6}
-#board{width:100%;max-width:1100px;margin:30px auto;background:#06162c;border:3px solid #278bff;border-radius:16px;overflow:hidden;box-shadow:0 8px 30px #0008}
+#status{text-align:center;color:#b9e8c5;padding:10px;overflow-wrap:anywhere}
+#board{width:100%;max-width:1100px;margin:30px auto;background:#06162c;border:3px solid #278bff;border-radius:16px;overflow:hidden}
 #board.hidden{display:none}
 .scoreline{display:flex;align-items:stretch;justify-content:center;min-height:115px}
-.team{flex:1;background:linear-gradient(120deg,#124d85,#071d3b);display:flex;align-items:center;justify-content:center;text-align:center;padding:15px;font-size:clamp(18px,3vw,34px);font-weight:900}
-.score{width:100px;display:flex;align-items:center;justify-content:center;background:#020b18;font-size:clamp(38px,6vw,64px);font-weight:900}
+.team{flex:1;background:linear-gradient(120deg,#124d85,#071d3b);display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font-size:clamp(16px,3vw,34px);font-weight:900;overflow-wrap:anywhere}
+.score{width:90px;display:flex;align-items:center;justify-content:center;background:#020b18;font-size:clamp(35px,6vw,64px);font-weight:900}
 #stage{background:#ffd400;color:#111;text-align:center;padding:8px;font-size:20px;font-weight:900}
-.brand{text-align:center;background:#d71920;padding:8px;font-weight:900;letter-spacing:2px}
+.brand{text-align:center;background:#d71920;padding:9px;font-weight:900;letter-spacing:2px}
 .timer{text-align:center;font-size:32px;font-weight:900;padding:8px;color:#ffd400}
 .ticker{background:#06101e;padding:10px 15px;border-top:1px solid #29415c}
 .ticker div{padding:4px;font-size:clamp(13px,2vw,20px);font-weight:bold}
-#status{text-align:center;color:#9ee7b0;padding:8px}
 </style>
 </head>
 <body>
@@ -41,15 +42,25 @@ input{width:100%;padding:12px;border-radius:7px;border:1px solid #567;background
 <div id="control" class="panel">
 <h1>STAR PUNJAB LIVE</h1>
 <h2>FOOTBALL CONTROL PANEL</h2>
-<div id="status">Connecting to Firebase...</div>
+<div id="status">Please login to connect Firebase.</div>
 
+<div id="loginCard" class="card">
+<h2>ADMIN LOGIN</h2>
+<label>Admin Email</label>
+<input id="email" type="email" placeholder="Your Firebase email" autocomplete="username">
+<label>Admin Password</label>
+<input id="password" type="password" placeholder="Your Firebase password" autocomplete="current-password">
+<button id="loginButton" class="green">LOGIN</button>
+</div>
+
+<div id="controls" style="display:none">
 <div class="card">
 <h2>Team Names</h2>
 <label>Team A</label>
 <input id="teamAInput" placeholder="Team A name">
 <label>Team B</label>
 <input id="teamBInput" placeholder="Team B name">
-<button class="gold" onclick="saveNames()">SAVE TEAM NAMES</button>
+<button id="saveNamesButton" class="gold">SAVE TEAM NAMES</button>
 </div>
 
 <div class="card">
@@ -58,39 +69,39 @@ input{width:100%;padding:12px;border-radius:7px;border:1px solid #567;background
 <div>
 <b id="nameA">TEAM A</b>
 <h1 id="scoreAControl">0</h1>
-<button class="green" onclick="changeScore('A',1)">+ GOAL</button>
-<button class="red" onclick="changeScore('A',-1)">−</button>
+<button class="green" id="plusA">+ GOAL</button>
+<button class="red" id="minusA">−</button>
 </div>
 <div>
 <b id="nameB">TEAM B</b>
 <h1 id="scoreBControl">0</h1>
-<button class="green" onclick="changeScore('B',1)">+ GOAL</button>
-<button class="red" onclick="changeScore('B',-1)">−</button>
+<button class="green" id="plusB">+ GOAL</button>
+<button class="red" id="minusB">−</button>
 </div>
 </div>
 </div>
 
 <div class="card">
 <h2>Match Stage</h2>
-<input id="stageInput" placeholder="e.g. FIRST HALF / FINAL">
-<button class="gold" onclick="saveStage()">SAVE STAGE</button>
+<input id="stageInput" placeholder="FIRST HALF / SECOND HALF / FINAL">
+<button id="saveStageButton" class="gold">SAVE STAGE</button>
 </div>
 
 <div class="card">
 <h2>Match Timer</h2>
 <h1 id="timerControl">00:00</h1>
 <div class="row">
-<button class="green" onclick="timerAction('start')">START</button>
-<button class="gold" onclick="timerAction('pause')">PAUSE</button>
-<button class="red" onclick="timerAction('reset')">RESET</button>
+<button class="green" id="startTimer">START</button>
+<button class="gold" id="pauseTimer">PAUSE</button>
+<button class="red" id="resetTimer">RESET</button>
 </div>
 </div>
 
 <div class="card">
 <h2>Scoreboard Display</h2>
 <div class="row">
-<button class="green" onclick="setVisible(true)">SHOW</button>
-<button class="red" onclick="setVisible(false)">HIDE</button>
+<button class="green" id="showBoard">SHOW</button>
+<button class="red" id="hideBoard">HIDE</button>
 </div>
 </div>
 
@@ -100,14 +111,18 @@ input{width:100%;padding:12px;border-radius:7px;border:1px solid #567;background
 <input id="line2" placeholder="Information line 2">
 <input id="line3" placeholder="Information line 3">
 <input id="line4" placeholder="Information line 4">
-<button class="gold" onclick="saveLines()">SAVE INFORMATION</button>
+<button id="saveLinesButton" class="gold">SAVE INFORMATION</button>
 </div>
 
 <div class="card">
 <h2>OBS Scoreboard Link</h2>
 <input id="obsLink" readonly>
-<button class="blue" onclick="copyObs()">COPY OBS LINK</button>
-<p class="small">ਇਹ ਲਿੰਕ OBS Studio ਦੇ Browser Source ਵਿੱਚ ਲਗਾਉਣਾ ਹੈ।</p>
+<button id="copyObs" class="blue">COPY OBS LINK</button>
+</div>
+
+<div class="card">
+<button id="logoutButton" class="red">LOGOUT</button>
+</div>
 </div>
 </div>
 
@@ -130,54 +145,70 @@ input{width:100%;padding:12px;border-radius:7px;border:1px solid #567;background
 </div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
- getDatabase, ref, onValue, set, update
+ getDatabase,ref,onValue,set,update,get
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-/* ਆਪਣੀ Firebase Console ਵਾਲੀ ਅਸਲੀ Web App Config ਇੱਥੇ ਪਾਓ */
-const firebaseConfig = {
-  apiKey: "AIzaSyBsTbFOlYL348ocUD-5dVwFBzyS595fssw",
-  authDomain: "star-punjab-live.firebaseapp.com",
-  databaseURL: "https://star-punjab-live-default-rtdb.firebaseio.com",
-  projectId: "star-punjab-live",
-  storageBucket: "star-punjab-live.firebasestorage.app",
-  messagingSenderId: "901957914756",
-  appId: "1:901957914756:web:0215368776eb5988a3b2d1"
+import {
+ getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyBsTbFOlYL348ocUD-5dVwFBzyS595fssw",
+ authDomain:"star-punjab-live.firebaseapp.com",
+ databaseURL:"https://star-punjab-live-default-rtdb.firebaseio.com",
+ projectId:"star-punjab-live",
+ storageBucket:"star-punjab-live.firebasestorage.app",
+ messagingSenderId:"901957914756",
+ appId:"1:901957914756:web:0215368776eb5988a3b2d1",
+ measurementId:"G-XMSHHJ364K"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getDatabase(app);
-const gameRef = ref(db,"scoreboard");
+const app=initializeApp(firebaseConfig);
+const db=getDatabase(app);
+const auth=getAuth(app);
+const gameRef=ref(db,"scoreboard");
 
-const defaults = {
+const defaults={
  teamA:"TEAM A",teamB:"TEAM B",
  scoreA:0,scoreB:0,stage:"MATCH",
- visible:true,seconds:0,running:false,
- startedAt:0,line1:"STAR PUNJAB LIVE",
- line2:"",line3:"",line4:""
+ visible:true,seconds:0,running:false,startedAt:0,
+ line1:"STAR PUNJAB LIVE",line2:"",line3:"",line4:""
 };
 
-let current = {...defaults};
-let connected = false;
+let current={...defaults};
+let unsubscribe=null;
+let ready=false;
 
-const $ = id => document.getElementById(id);
-const isBoard = new URLSearchParams(location.search).get("view")==="scoreboard";
-if(isBoard) $("control").style.display="none";
-else $("board").style.display="none";
+const $=id=>document.getElementById(id);
+const isBoard=new URLSearchParams(location.search).get("view")==="scoreboard";
+
+if(isBoard){
+ $("control").style.display="none";
+}else{
+ $("board").style.display="none";
+ $("obsLink").value=location.origin+location.pathname+"?view=scoreboard";
+}
+
+function message(text){
+ $("status").textContent=text;
+}
 
 function formatTime(n){
- n=Math.max(0,Math.floor(n||0));
+ n=Math.max(0,Math.floor(Number(n)||0));
  return String(Math.floor(n/60)).padStart(2,"0")+":"+
  String(n%60).padStart(2,"0");
 }
+
 function elapsed(s){
- return (s.seconds||0)+(s.running&&s.startedAt?
+ return (Number(s.seconds)||0)+
+ (s.running&&s.startedAt?
  Math.max(0,Math.floor((Date.now()-s.startedAt)/1000)):0);
 }
+
 function draw(s){
  current={...defaults,...s};
+
  $("boardTeamA").textContent=current.teamA;
  $("boardTeamB").textContent=current.teamB;
  $("boardScoreA").textContent=current.scoreA;
@@ -185,81 +216,193 @@ function draw(s){
  $("stage").textContent=current.stage;
  $("board").classList.toggle("hidden",current.visible===false);
  $("boardTimer").textContent=formatTime(elapsed(current));
- $("nameA").textContent=current.teamA;
- $("nameB").textContent=current.teamB;
- $("scoreAControl").textContent=current.scoreA;
- $("scoreBControl").textContent=current.scoreB;
- $("timerControl").textContent=formatTime(elapsed(current));
+
+ if(!isBoard){
+  $("nameA").textContent=current.teamA;
+  $("nameB").textContent=current.teamB;
+  $("scoreAControl").textContent=current.scoreA;
+  $("scoreBControl").textContent=current.scoreB;
+  $("timerControl").textContent=formatTime(elapsed(current));
+
+  if(document.activeElement!==$("teamAInput")) $("teamAInput").value=current.teamA;
+  if(document.activeElement!==$("teamBInput")) $("teamBInput").value=current.teamB;
+  if(document.activeElement!==$("stageInput")) $("stageInput").value=current.stage;
+
+  ["line1","line2","line3","line4"].forEach(k=>{
+   if(document.activeElement!==$(k)) $(k).value=current[k]||"";
+  });
+ }
+
  $("line1Board").textContent=current.line1||"";
  $("line2Board").textContent=current.line2||"";
  $("line3Board").textContent=current.line3||"";
  $("line4Board").textContent=current.line4||"";
- $("status").textContent=connected?"Firebase Connected":"Connecting...";
- if(document.activeElement!==$("teamAInput")) $("teamAInput").value=current.teamA;
- if(document.activeElement!==$("teamBInput")) $("teamBInput").value=current.teamB;
- if(document.activeElement!==$("stageInput")) $("stageInput").value=current.stage;
- ["line1","line2","line3","line4"].forEach(k=>{
-  if(document.activeElement!==$(k)) $(k).value=current[k]||"";
- });
 }
-async function patch(data){
+
+async function saveData(data){
+ if(!auth.currentUser) throw new Error("Please login first.");
  await update(gameRef,data);
 }
-window.saveNames=()=>patch({
- teamA:$("teamAInput").value.trim()||"TEAM A",
- teamB:$("teamBInput").value.trim()||"TEAM B"
-});
-window.changeScore=(team,amount)=>{
- const key=team==="A"?"scoreA":"scoreB";
- patch({[key]:Math.max(0,(Number(current[key])||0)+amount)});
-};
-window.saveStage=()=>patch({stage:$("stageInput").value.trim()||"MATCH"});
-window.setVisible=v=>patch({visible:v});
-window.saveLines=()=>patch({
- line1:$("line1").value,line2:$("line2").value,
- line3:$("line3").value,line4:$("line4").value
-});
-window.timerAction=async action=>{
- if(action==="start"&&!current.running){
-  await patch({running:true,startedAt:Date.now()});
- }else if(action==="pause"&&current.running){
-  await patch({seconds:elapsed(current),running:false,startedAt:0});
- }else if(action==="reset"){
-  await patch({seconds:0,running:false,startedAt:0});
+
+function startListening(){
+ if(unsubscribe) unsubscribe();
+
+ unsubscribe=onValue(gameRef,snap=>{
+  if(snap.exists()){
+   draw(snap.val());
+  }else{
+   draw(defaults);
+   if(!isBoard){
+    set(gameRef,defaults).catch(e=>message("Database error: "+e.message));
+   }
+  }
+  ready=true;
+  if(!isBoard) message("Connected. Ready to control the match.");
+ },error=>{
+  ready=false;
+  if(!isBoard) message("Database error: "+error.message);
+  else console.error(error);
+ });
+}
+
+async function login(){
+ const email=$("email").value.trim();
+ const password=$("password").value;
+
+ if(!email||!password){
+  message("Please enter email and password.");
+  return;
  }
-};
-window.copyObs=async()=>{
+
+ $("loginButton").disabled=true;
+ message("Logging in...");
+
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+ }catch(error){
+  message("Login failed: "+error.message);
+  $("loginButton").disabled=false;
+ }
+}
+
+$("loginButton").addEventListener("click",login);
+
+onAuthStateChanged(auth,user=>{
+ if(isBoard){
+  startListening();
+  return;
+ }
+
+ if(user){
+  $("loginCard").style.display="none";
+  $("controls").style.display="block";
+  $("loginButton").disabled=false;
+  message("Admin logged in. Connecting to database...");
+  startListening();
+ }else{
+  if(unsubscribe){unsubscribe();unsubscribe=null;}
+  ready=false;
+  $("loginCard").style.display="block";
+  $("controls").style.display="none";
+  $("loginButton").disabled=false;
+  message("Please login with your Firebase Admin account.");
+ }
+});
+
+$("saveNamesButton").addEventListener("click",async()=>{
+ try{
+  await saveData({
+   teamA:$("teamAInput").value.trim()||"TEAM A",
+   teamB:$("teamBInput").value.trim()||"TEAM B"
+  });
+  message("Team names saved successfully.");
+ }catch(e){message("Save error: "+e.message);}
+});
+
+async function changeScore(team,amount){
+ const key=team==="A"?"scoreA":"scoreB";
+ try{
+  await saveData({[key]:Math.max(0,(Number(current[key])||0)+amount)});
+  message("Score updated.");
+ }catch(e){message("Score error: "+e.message);}
+}
+
+$("plusA").addEventListener("click",()=>changeScore("A",1));
+$("minusA").addEventListener("click",()=>changeScore("A",-1));
+$("plusB").addEventListener("click",()=>changeScore("B",1));
+$("minusB").addEventListener("click",()=>changeScore("B",-1));
+
+$("saveStageButton").addEventListener("click",async()=>{
+ try{
+  await saveData({stage:$("stageInput").value.trim()||"MATCH"});
+  message("Match stage saved.");
+ }catch(e){message("Save error: "+e.message);}
+});
+
+$("startTimer").addEventListener("click",async()=>{
+ if(current.running)return;
+ try{
+  await saveData({running:true,startedAt:Date.now()});
+  message("Timer started.");
+ }catch(e){message("Timer error: "+e.message);}
+});
+
+$("pauseTimer").addEventListener("click",async()=>{
+ if(!current.running)return;
+ try{
+  await saveData({seconds:elapsed(current),running:false,startedAt:0});
+  message("Timer paused.");
+ }catch(e){message("Timer error: "+e.message);}
+});
+
+$("resetTimer").addEventListener("click",async()=>{
+ try{
+  await saveData({seconds:0,running:false,startedAt:0});
+  message("Timer reset.");
+ }catch(e){message("Timer error: "+e.message);}
+});
+
+$("showBoard").addEventListener("click",async()=>{
+ try{await saveData({visible:true});message("Scoreboard shown.");}
+ catch(e){message("Error: "+e.message);}
+});
+
+$("hideBoard").addEventListener("click",async()=>{
+ try{await saveData({visible:false});message("Scoreboard hidden.");}
+ catch(e){message("Error: "+e.message);}
+});
+
+$("saveLinesButton").addEventListener("click",async()=>{
+ try{
+  await saveData({
+   line1:$("line1").value,
+   line2:$("line2").value,
+   line3:$("line3").value,
+   line4:$("line4").value
+  });
+  message("Information lines saved.");
+ }catch(e){message("Save error: "+e.message);}
+});
+
+$("copyObs").addEventListener("click",async()=>{
  try{
   await navigator.clipboard.writeText($("obsLink").value);
-  alert("OBS link copied");
- }catch(e){alert("ਲਿੰਕ ਨੂੰ ਹੱਥ ਨਾਲ Copy ਕਰੋ");}
-};
-
-const obsUrl=location.origin+location.pathname+"?view=scoreboard";
-$("obsLink").value=obsUrl;
-
-const startDatabase=()=>onValue(gameRef,snap=>{
- connected=true;
- if(!snap.exists()){
-  set(gameRef,defaults).catch(err=>{
-   $("status").textContent="Database permission error: "+err.message;
-  });
- }else draw(snap.val());
-},err=>{
- $("status").textContent="Firebase Error: "+err.message;
+  message("OBS link copied.");
+ }catch(e){
+  $("obsLink").select();
+  message("Select and copy the OBS link.");
+ }
 });
-if(isBoard){
-  startDatabase();
-}else{
-  const email=prompt("Admin Email");
-  const password=prompt("Admin Password");
-  signInWithEmailAndPassword(auth,email,password)
-    .then(startDatabase)
-    .catch(err=>{
-      $("status").textContent="Login Error: "+err.message;
-    });
-}
-setInterval(()=>draw(current),500);
+
+$("logoutButton").addEventListener("click",async()=>{
+ try{await signOut(auth);message("Logged out.");}
+ catch(e){message("Logout error: "+e.message);}
+});
+
+setInterval(()=>{
+ $("boardTimer").textContent=formatTime(elapsed(current));
+ if(!isBoard) $("timerControl").textContent=formatTime(elapsed(current));
+},500);
 </script>
 </body>
 </html>
