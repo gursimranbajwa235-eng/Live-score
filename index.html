@@ -134,7 +134,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import {
  getDatabase, ref, onValue, set, update
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
+import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 /* ਆਪਣੀ Firebase Console ਵਾਲੀ ਅਸਲੀ Web App Config ਇੱਥੇ ਪਾਓ */
 const firebaseConfig = {
   apiKey: "AIzaSyBsTbFOlYL348ocUD-5dVwFBzyS595fssw",
@@ -147,6 +147,7 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
 const db = getDatabase(app);
 const gameRef = ref(db,"scoreboard");
 
@@ -237,7 +238,7 @@ window.copyObs=async()=>{
 const obsUrl=location.origin+location.pathname+"?view=scoreboard";
 $("obsLink").value=obsUrl;
 
-onValue(gameRef,snap=>{
+const startDatabase=()=>onValue(gameRef,snap=>{
  connected=true;
  if(!snap.exists()){
   set(gameRef,defaults).catch(err=>{
@@ -247,7 +248,17 @@ onValue(gameRef,snap=>{
 },err=>{
  $("status").textContent="Firebase Error: "+err.message;
 });
-
+if(isBoard){
+  startDatabase();
+}else{
+  const email=prompt("Admin Email");
+  const password=prompt("Admin Password");
+  signInWithEmailAndPassword(auth,email,password)
+    .then(startDatabase)
+    .catch(err=>{
+      $("status").textContent="Login Error: "+err.message;
+    });
+}
 setInterval(()=>draw(current),500);
 </script>
 </body>
