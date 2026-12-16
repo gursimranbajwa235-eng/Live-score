@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Star Punjab Live - Controller</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Noto Sans Gurmukhi", Arial, sans-serif;
+      background: #0c1524;
+      color: #f4f7fb;
+      margin: 0;
+      padding: 14px;
+    }
+    .card {
+      background: #162338;
+      border: 1px solid #2a3f63;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    h2 { margin: 0 0 10px; font-size: 18px; color: #7cc4ff; }
+    label { display: block; font-size: 13px; color: #b9c8e0; margin-top: 8px; }
+    input {
+      width: 100%;
+      padding: 9px 10px;
+      margin-top: 4px;
+      border-radius: 8px;
+      border: 1px solid #395582;
+      background: #0d1726;
+      color: #ffffff;
+      font-size: 15px;
+    }
+    .row { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+    .row > * { flex: 1; }
+    button {
+      padding: 10px 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-plus { background: #1ea848; color: #fff; }
+    .btn-minus { background: #c93030; color: #fff; }
+    .btn-save { background: #1976d2; color: #fff; width: 100%; margin-top: 12px; padding: 12px; font-size: 16px; }
+    .kick-grid { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .kick-btn {
+      width: 48px;
+      height: 44px;
+      border-radius: 8px;
+      font-size: 16px;
+      background: #2b3a52;
+      color: #fff;
+    }
+    .kick-btn.goal { background: #1ea848; }
+    .kick-btn.miss { background: #d92626; }
+    .score-big { font-size: 24px; font-weight: 900; text-align: center; }
+    .status-msg { margin-top: 8px; font-size: 13px; color: #7ef29d; text-align: center; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>ਟੀਮਾਂ ਅਤੇ ਸਕੋਰ</h2>
+    <label>ਖੱਬੀ ਟੀਮ (Team A)</label>
+    <input id="teamA" value="ਟਾਂਗਰਾ" />
+    <label>ਸੱਜੀ ਟੀਮ (Team B)</label>
+    <input id="teamB" value="ਭੋਰਛੀ ਰਾਜਪੂਤਾਂ" />
+    <label>ਮੈਚ ਸਟੇਜ / ਬੈਜ</label>
+    <input id="stage" value="SUPPER FINAL" />
+
+    <div class="row">
+      <div>
+        <div class="score-big">A: <span id="valA">0</span></div>
+        <div class="row">
+          <button class="btn-minus" onclick="changeScore('A', -1)">-1</button>
+          <button class="btn-plus" onclick="changeScore('A', 1)">+1</button>
+        </div>
+      </div>
+      <div>
+        <div class="score-big">B: <span id="valB">1</span></div>
+        <div class="row">
+          <button class="btn-minus" onclick="changeScore('B', -1)">-1</button>
+          <button class="btn-plus" onclick="changeScore('B', 1)">+1</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>PENALTY SHOOT OUT (5 ਕਿੱਕਾਂ)</h2>
+    <label><input type="checkbox" id="showPenalty" checked style="width:auto;" /> ਪੈਨਲਟੀ ਬਾਕਸ ਦਿਖਾਓ</label>
+
+    <label>ਟੀਮ A ਕਿੱਕਾਂ (ਟੈਪ ਕਰਕੇ Goal / Miss / Reset ਕਰੋ)</label>
+    <div class="kick-grid" id="gridA"></div>
+
+    <label>ਟੀਮ B ਕਿੱਕਾਂ</label>
+    <div class="kick-grid" id="gridB"></div>
+  </div>
+
+  <div class="card">
+    <h2>ਹੇਠਲੀ ਟਿੱਕਰ ਲਾਈਨ</h2>
+    <label>ਉੱਪਰ ਖੱਬਾ ਟੈਕਸਟ</label>
+    <input id="tickerTopLeft" value="ਤੁਸੀਂ ਦੇਖ ਰਹੇ ਹੋ" />
+    <label>ਉੱਪਰ ਸੱਜਾ ਟੈਕਸਟ</label>
+    <input id="tickerTopRight" value="ਮੈਚ: ਅੱਲੋਵਾਲ ਬਨਾਮ ਝਬਾਲ" />
+    <label>ਹੇਠਾਂ ਖੱਬਾ ਟੈਕਸਟ</label>
+    <input id="tickerBottomLeft" value="ਧਾਰਮਿਕ ਪ੍ਰੋਗਰਾਮ" />
+    <label>ਹੇਠਾਂ ਸੱਜਾ ਟੈਕਸਟ</label>
+    <input id="tickerBottomRight" value="ਸਾਲਾਨਾ ਫੁੱਟਬਾਲ ਟੂਰਨਾਮੈਂਟ" />
+
+    <button class="btn-save" onclick="pushState()">ਲਾਈਵ ਅਪਡੇਟ ਭੇਜੋ</button>
+    <div class="status-msg" id="statusMsg"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBsTbFOlYL348ocUD-5dVwFBzyS595fssw",
+      authDomain: "star-punjab-live.firebaseapp.com",
+      databaseURL: "https://star-punjab-live-default-rtdb.firebaseio.com",
+      projectId: "star-punjab-live",
+      storageBucket: "star-punjab-live.firebasestorage.app",
+      messagingSenderId: "901957914756",
+      appId: "1:901957914756:web:fa69ec43f51bfc84a3b2d1",
+      measurementId: "G-46P55V2XPC"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let state = {
+      scoreA: 0,
+      scoreB: 1,
+      penA: ["goal", "goal", "goal", "goal", "goal"],
+      penB: ["goal", "goal", "goal", "goal", "none"]
+    };
+
+    const cycle = ["none", "goal", "miss"];
+
+    function renderGrids() {
+      ["A", "B"].forEach((side) => {
+        const arr = side === "A" ? state.penA : state.penB;
+        const container = document.getElementById("grid" + side);
+        container.innerHTML = "";
+        for (let i = 0; i < 5; i++) {
+          const st = arr[i] || "none";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "kick-btn " + (st === "goal" ? "goal" : st === "miss" ? "miss" : "");
+          btn.textContent = st === "goal" ? "✓" : st === "miss" ? "✕" : (i + 1);
+          btn.onclick = () => {
+            const next = cycle[(cycle.indexOf(st) + 1) % cycle.length];
+            arr[i] = next;
+            renderGrids();
+            pushState();
+          };
+          container.appendChild(btn);
+        }
+      });
+    }
+
+    window.changeScore = function(side, delta) {
+      if (side === "A") state.scoreA = Math.max(0, state.scoreA + delta);
+      else state.scoreB = Math.max(0, state.scoreB + delta);
+      document.getElementById("valA").textContent = state.scoreA;
+      document.getElementById("valB").textContent = state.scoreB;
+      pushState();
+    };
+
+    window.pushState = function() {
+      const payload = {
+        teamA: document.getElementById("teamA").value,
+        teamB: document.getElementById("teamB").value,
+        stage: document.getElementById("stage").value,
+        scoreA: state.scoreA,
+        scoreB: state.scoreB,
+        showPenalty: document.getElementById("showPenalty").checked,
+        penA: state.penA,
+        penB: state.penB,
+        tickerTopLeft: document.getElementById("tickerTopLeft").value,
+        tickerTopRight: document.getElementById("tickerTopRight").value,
+        tickerBottomLeft: document.getElementById("tickerBottomLeft").value,
+        tickerBottomRight: document.getElementById("tickerBottomRight").value
+      };
+      set(ref(db, "scoreboard"), payload).then(() => {
+        const m = document.getElementById("statusMsg");
+        m.textContent = "ਅਪਡੇਟ ਹੋ ਗਿਆ!";
+        setTimeout(() => { m.textContent = ""; }, 1500);
+      });
+    };
+
+    renderGrids();
+
+    onValue(ref(db, "scoreboard"), (snap) => {
+      if (!snap.exists()) return;
+      const d = snap.val();
+      state.scoreA = d.scoreA ?? 0;
+      state.scoreB = d.scoreB ?? 0;
+      state.penA = d.penA ?? ["none","none","none","none","none"];
+      state.penB = d.penB ?? ["none","none","none","none","none"];
+      document.getElementById("valA").textContent = state.scoreA;
+      document.getElementById("valB").textContent = state.scoreB;
+      document.getElementById("teamA").value = d.teamA ?? "";
+      document.getElementById("teamB").value = d.teamB ?? "";
+      document.getElementById("stage").value = d.stage ?? "";
+      document.getElementById("showPenalty").checked = d.showPenalty !== false;
+      document.getElementById("tickerTopLeft").value = d.tickerTopLeft ?? "";
+      document.getElementById("tickerTopRight").value = d.tickerTopRight ?? "";
+      document.getElementById("tickerBottomLeft").value = d.tickerBottomLeft ?? "";
+      document.getElementById("tickerBottomRight").value = d.tickerBottomRight ?? "";
+      renderGrids();
+    });
+  </script>
+</body>
+</html>
