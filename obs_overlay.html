@@ -1,282 +1,70 @@
-<!DOCTYPE html>
-<html lang="pa">
-<head>
-    <meta charset="UTF-8">
-    <title>OBS Scoreboard Overlay</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
-        body { background: transparent; overflow: hidden; width: 1920px; height: 1080px; position: relative; }
-        
-        /* Scorebar Container */
-        .scorebar-container {
-            position: absolute;
-            top: 35px;
-            left: 50px;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
 
-        .scorebar {
-            display: flex;
-            align-items: center;
-            background: rgba(15, 23, 42, 0.94);
-            border-radius: 12px;
-            padding: 8px 16px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            border: 2px solid rgba(255, 255, 255, 0.15);
-            color: #fff;
-        }
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getDatabase,ref,onValue} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-        .title-box {
-            background: linear-gradient(135deg, #d97706, #b45309);
-            padding: 10px 18px;
-            border-radius: 8px;
-            font-size: 20px;
-            font-weight: bold;
-            max-width: 420px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            margin-right: 15px;
-            color: #ffffff;
-        }
+const firebaseConfig={
+apiKey:"AIzaSyBsTbFOlYL348ocUD-5dVwFBzyS595fssw",
+authDomain:"star-punjab-live.firebaseapp.com",
+databaseURL:"https://star-punjab-live-default-rtdb.firebaseio.com",
+projectId:"star-punjab-live",
+storageBucket:"star-punjab-live.firebasestorage.app",
+messagingSenderId:"901957914756",
+appId:"1:901957914756:web:fa69ec43f51bfc84a3b2d1",
+measurementId:"G-46P55V2XPC"
+};
 
-        .team-box {
-            display: flex;
-            align-items: center;
-            padding: 0 10px;
-            font-size: 24px;
-            font-weight: bold;
-        }
+const app=initializeApp(firebaseConfig);
+const db=getDatabase(app);
 
-        .team-name { font-size: 26px; padding: 0 12px; }
+function renderPenalties(penA,penB){
+[
+["team1",penA],
+["team2",penB]
+].forEach(([team,list])=>{
+const container=document.getElementById("dots-"+team);
+if(!container)return;
+container.innerHTML="";
+for(let i=0;i<11;i++){
+const st=(list||[])[i]||"none";
+const dot=document.createElement("div");
+dot.className="p-dot "+(st==="goal"?"goal":st==="miss"?"miss":"");
+dot.textContent=i+1;
+container.appendChild(dot);
+}
+});
+}
 
-        .score-badge {
-            background: #2563eb;
-            color: #ffffff;
-            font-size: 32px;
-            font-weight: 900;
-            padding: 6px 18px;
-            border-radius: 8px;
-            min-width: 60px;
-            text-align: center;
-            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.4);
-        }
+function render(data){
+if(!data)return;
 
-        .vs-tag { color: #fbbf24; font-size: 20px; font-weight: bold; margin: 0 10px; }
+document.getElementById("scorebar-main").style.display="flex";
+document.getElementById("penalty-main").style.display=data.showPenalty===false?"none":"flex";
 
-        /* Penalty Kick Dots Overlay */
-        .penalty-bar {
-            display: flex;
-            justify-content: space-between;
-            background: rgba(15, 23, 42, 0.88);
-            border-radius: 8px;
-            padding: 6px 15px;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
+["wrapper-scroll1","wrapper-scroll2","wrapper-scroll3"].forEach(id=>{
+document.getElementById(id).style.display="flex";
+});
+document.getElementById("upi-card").style.display="flex";
 
-        .penalty-dots-group { display: flex; gap: 4px; align-items: center; }
+document.getElementById("live-title").textContent=data.stage||"STAR PUNJAB LIVE";
+document.getElementById("live-team1").textContent=data.teamA||"ਟੀਮ A";
+document.getElementById("live-team2").textContent=data.teamB||"ਟੀਮ B";
+document.getElementById("live-score1").textContent=data.scoreA??0;
+document.getElementById("live-score2").textContent=data.scoreB??0;
 
-        .p-dot {
-            width: 18px; height: 18px; border-radius: 50%;
-            background: #475569; border: 1px solid #94a3b8;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 10px; color: white; font-weight: bold;
-        }
+renderPenalties(data.penA,data.penB);
 
-        .p-dot.goal { background: #22c55e; border-color: #16a34a; box-shadow: 0 0 6px #22c55e; }
-        .p-dot.miss { background: #ef4444; border-color: #dc2626; box-shadow: 0 0 6px #ef4444; }
+document.getElementById("live-scroll1").textContent=
+[data.tickerTopLeft,data.tickerTopRight].filter(Boolean).join("     |     ")||"STAR PUNJAB LIVE";
 
-        /* Bottom Scroll Lines Container */
-        .bottom-ticker-container {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
+document.getElementById("live-scroll2").textContent=
+[data.tickerBottomLeft,data.tickerBottomRight].filter(Boolean).join("     |     ")||"ਸਾਲਾਨਾ ਫੁੱਟਬਾਲ ਟੂਰਨਾਮੈਂਟ";
 
-        .ticker-line-wrapper {
-            display: flex;
-            height: 42px;
-            position: relative;
-            align-items: center;
-        }
+document.getElementById("live-scroll3").textContent=
+"YOUTUBE: STAR PUNJAB LIVE  |  ਸੰਪਰਕ: 8360965176";
+}
 
-        .ticker-line {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            white-space: nowrap;
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-
-        .line-bg-1 { background: rgba(30, 58, 138, 0.95); border-bottom: 2px solid #3b82f6; }
-        .line-bg-2 { background: rgba(180, 83, 9, 0.95); border-bottom: 2px solid #f59e0b; }
-        .line-bg-3 { background: rgba(15, 23, 42, 0.96); border-bottom: 2px solid #64748b; }
-
-        .ticker-content {
-            display: inline-block;
-            padding-left: 100%;
-            animation: marquee 24s linear infinite;
-            font-size: 21px;
-            font-weight: bold;
-            color: #ffffff;
-            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
-        }
-
-        @keyframes marquee {
-            0% { transform: translate(0, 0); }
-            100% { transform: translate(-100%, 0); }
-        }
-
-        /* UPI Box Overlay */
-        .upi-box {
-            position: absolute;
-            bottom: 145px;
-            right: 40px;
-            background: rgba(15, 23, 42, 0.92);
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            border-radius: 12px;
-            padding: 12px 18px;
-            color: white;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
-        }
-
-        .upi-title { font-size: 13px; color: #94a3b8; text-transform: uppercase; font-weight: bold; }
-        .upi-val { font-size: 18px; font-weight: bold; color: #38bdf8; }
-    </style>
-</head>
-<body>
-
-    <!-- Scoreboard Container -->
-    <div class="scorebar-container" id="scorebar-main">
-        <div class="scorebar">
-            <div class="title-box" id="live-title">ਸਲਾਨਾਂ ਫੁੱਟਬਾਲ ਟੂਰਨਾਮੈਂਟ</div>
-            
-            <div class="team-box">
-                <span class="team-name" id="live-team1">ਖਲਚੀਆਂ</span>
-                <span class="score-badge" id="live-score1">0</span>
-            </div>
-
-            <span class="vs-tag">VS</span>
-
-            <div class="team-box">
-                <span class="score-badge" style="background:#dc2626;" id="live-score2">0</span>
-                <span class="team-name" id="live-team2">ਬਾਠ</span>
-            </div>
-        </div>
-
-        <!-- Penalty Dots Overlay Bar -->
-        <div class="penalty-bar" id="penalty-main">
-            <div class="penalty-dots-group" id="dots-team1"></div>
-            <span style="color:#fbbf24; font-size:12px; font-weight:bold;">PENALTIES (11)</span>
-            <div class="penalty-dots-group" id="dots-team2"></div>
-        </div>
-    </div>
-
-    <!-- Bottom 3 Scroll Lines -->
-    <div class="bottom-ticker-container">
-        <!-- Line 1 -->
-        <div class="ticker-line-wrapper" id="wrapper-scroll1">
-            <div class="ticker-line line-bg-1">
-                <div class="ticker-content" id="live-scroll1">ਜੀ ਆਇਆਂ ਨੂੰ... ਸਲਾਨਾਂ ਫੁੱਟਬਾਲ ਟੂਰਨਾਮੈਂਟ ਲਾਈਵ ਦੇਖੋ!</div>
-            </div>
-        </div>
-
-        <!-- Line 2 -->
-        <div class="ticker-line-wrapper" id="wrapper-scroll2">
-            <div class="ticker-line line-bg-2">
-                <div class="ticker-content" id="live-scroll2" style="animation-duration: 22s; color:#fef08a;">ਲਾਈਵ ਟੈਲੀਕਾਸਟ: ALLOWAL TV / Star Punjab Live</div>
-            </div>
-        </div>
-
-        <!-- Line 3 -->
-        <div class="ticker-line-wrapper" id="wrapper-scroll3">
-            <div class="ticker-line line-bg-3">
-                <div class="ticker-content" id="live-scroll3" style="animation-duration: 28s; color:#67e8f9;">ਸੰਪਰਕ ਕਰੋ: 8360965176 | ਮਹਿਲ ਸਿੰਘ ਅੱਲੋਵਾਲ</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- UPI Box -->
-    <div class="upi-box" id="upi-card">
-        <span class="upi-title">Sponsor / Support UPI</span>
-        <span class="upi-val" id="live-upiNum">8360965176</span>
-        <span class="upi-val" style="color:#f59e0b; font-size:15px;" id="live-upiHandle">8360965176@ptsbi</span>
-    </div>
-
-<script>
-    function renderPenalties(penalties) {
-        ['team1', 'team2'].forEach(team => {
-            const container = document.getElementById(`dots-${team}`);
-            if(!container) return;
-            container.innerHTML = '';
-            const list = penalties ? penalties[team] : Array(11).fill('none');
-            list.forEach((st, idx) => {
-                const dot = document.createElement('div');
-                dot.className = `p-dot ${st}`;
-                dot.innerText = idx + 1;
-                container.appendChild(dot);
-            });
-        });
-    }
-
-    function render(data) {
-        if(!data) return;
-
-        document.getElementById('scorebar-main').style.display = data.showScorebar ? 'flex' : 'none';
-        document.getElementById('penalty-main').style.display = data.showPenalties ? 'flex' : 'none';
-        
-        document.getElementById('wrapper-scroll1').style.display = data.showScroll1 ? 'flex' : 'none';
-        document.getElementById('wrapper-scroll2').style.display = data.showScroll2 ? 'flex' : 'none';
-        document.getElementById('wrapper-scroll3').style.display = data.showScroll3 ? 'flex' : 'none';
-
-        document.getElementById('upi-card').style.display = data.showUpi ? 'flex' : 'none';
-
-        if(data.title) document.getElementById('live-title').innerText = data.title;
-        if(data.team1) document.getElementById('live-team1').innerText = data.team1;
-        if(data.team2) document.getElementById('live-team2').innerText = data.team2;
-        if(data.score1 !== undefined) document.getElementById('live-score1').innerText = data.score1;
-        if(data.score2 !== undefined) document.getElementById('live-score2').innerText = data.score2;
-        
-        renderPenalties(data.penalties);
-
-        if(data.scroll1) document.getElementById('live-scroll1').innerText = data.scroll1;
-        if(data.scroll2) document.getElementById('live-scroll2').innerText = data.scroll2;
-        if(data.scroll3) document.getElementById('live-scroll3').innerText = data.scroll3;
-
-        if(data.upiNum) document.getElementById('live-upiNum').innerText = data.upiNum;
-        if(data.upiHandle) document.getElementById('live-upiHandle').innerText = data.upiHandle;
-    }
-
-    function checkUpdates() {
-        const saved = localStorage.getItem('scoreboard_data_v3');
-        if(saved) {
-            render(JSON.parse(saved));
-        }
-    }
-
-    // Listen to Broadcast Channel as well
-    try {
-        const channel = new BroadcastChannel('scoreboard_channel');
-        channel.onmessage = (event) => { render(event.data); };
-    } catch(e) {}
-
-    window.onload = function() {
-        checkUpdates();
-        renderPenalties(null);
-        // Auto-check every 1 second to guarantee live sync
-        setInterval(checkUpdates, 1000); 
-    };
+onValue(ref(db,"scoreboard"),snap=>{
+if(snap.exists())render(snap.val());
+});
 </script>
-</body>
-</html>
